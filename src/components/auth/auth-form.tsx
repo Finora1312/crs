@@ -60,6 +60,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
           <span>Your name</span>
           <input
             autoComplete="name"
+            name="name"
             maxLength={80}
             minLength={2}
             onChange={(event) => setName(event.target.value)}
@@ -72,6 +73,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         <span>Email address</span>
         <input
           autoComplete="email"
+          name="email"
           maxLength={254}
           onChange={(event) => setEmail(event.target.value)}
           required
@@ -83,6 +85,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
         <span>Password</span>
         <input
           autoComplete={isRegister ? "new-password" : "current-password"}
+          name="password"
           maxLength={72}
           minLength={isRegister ? 8 : 1}
           onChange={(event) => setPassword(event.target.value)}
