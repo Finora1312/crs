@@ -19,6 +19,7 @@ export function CustomerShell({ user, unreadCount, children }: {
           <Link href="/dashboard">Dashboard</Link>
           <Link href="/orders/new">New scan</Link>
           <Link href="/notifications">Notifications {unreadCount > 0 && <span className="nav-count">{unreadCount}</span>}</Link>
+          <Link href="/profile">Profile</Link>
           {user.role === "ADMIN" && <Link className="admin-nav-link" href="/admin">Operations</Link>}
         </nav>
         <div className="app-user">
