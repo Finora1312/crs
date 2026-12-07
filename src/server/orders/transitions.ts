@@ -99,6 +99,11 @@ function notificationFor(to: OrderStatus, publicId: string, reason?: string) {
         title: "Simulated refund recorded",
         body: `A simulated refund was recorded for case ${publicId}. No real payment was processed.`,
       };
+    case "CANCELLED":
+      return {
+        title: "Case cancelled",
+        body: `Case ${publicId} has been cancelled in the CRS simulation.${reason ? ` Reason: ${reason}` : ""}`,
+      };
     default:
       return null;
   }
