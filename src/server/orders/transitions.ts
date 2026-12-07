@@ -134,9 +134,7 @@ export async function transitionOrder(
   };
   if (input.to === "DELIVERED") updateData.reportDeliveredAt = new Date();
   if (input.to === "FAILED") updateData.errorMessage = input.reason?.trim() || "The simulation failed.";
-  if (input.to === "REFUNDED") {
-    updateData.errorMessage = null;
-  }
+  if (input.to === "REFUNDED") updateData.errorMessage = null;
 
   // Compare-and-set prevents two concurrent actors from both recording the same old status.
   const updated = await tx.order.updateMany({
@@ -144,16 +142,14 @@ export async function transitionOrder(
     data: updateData,
   });
   if (updated.count !== 1) {
-    const current = await tx.order.findUnique({ where: { id: order.id }, select: { status: true } });
-    throw new IllegalTransitionError(order.status, (current?.status ?? input.to) as OrderStatus);
+    throw new IllegalTransitionError(order.status, input.to);
   }
 
-  const message = statusMessage(input.to, order.publicId);
-  const event = await tx.orderEvent.create({
+  await tx.orderEvent.create({
     data: {
       orderId: order.id,
       type: "STATUS",
-      message,
+      message: statusMessage(input.to, order.publicId),
       payload: {
         from: order.status,
         to: input.to,
@@ -196,12 +192,13 @@ export async function transitionOrder(
         body: notification.body,
       },
     });
+    const recipient = await tx.order.findUniqueOrThrow({
+      where: { id: order.id },
+      select: { contactEmail: true },
+    });
     await tx.outboxEmail.create({
       data: {
-        toAddress: (await tx.order.findUniqueOrThrow({
-          where: { id: order.id },
-          select: { contactEmail: true },
-        })).contactEmail,
+        toAddress: recipient.contactEmail,
         subject: `[SIMULATION] ${notification.title} — ${order.publicId}`,
         body: `${notification.body}\n\n${CANONICAL_SIMULATION_DISCLAIMER}`,
         status: "PENDING",
