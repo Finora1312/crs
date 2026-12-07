@@ -3,27 +3,24 @@ import { z } from "zod";
 import { getCurrentUser } from "@/server/auth";
 import { checkSameOrigin } from "@/server/security";
 import { prisma } from "@/server/db";
-import { prisma } from "@/server/db";
 
 export const runtime = "nodejs";
-
-export async function GET() {
-  const user = await getCurrentUser();
-  if (!user) {
-    return NextResponse.json({ user: null, unreadNotifications: 0 }, { status: 401 });
-  }
-
-  const unreadNotifications = await prisma.notification.count({
-    where: { userId: user.id, readAt: null },
-  });
-
-  return NextResponse.json({ user, unreadNotifications });
-}
-
 
 const profileSchema = z.object({
   name: z.string().trim().min(2).max(80)
 }).strict();
+
+export async function GET() {
+  const user = await getCurrentUser();
+  if (!user) return NextResponse.json({ error: "Authentication required." }, { status: 401 });
+  const unreadCount = await prisma.notification.count({
+    where: { userId: user.id, readAt: null }
+  });
+  return NextResponse.json({
+    user: { id: user.id, name: user.name, email: user.email, role: user.role },
+    unreadCount
+  });
+}
 
 export async function PATCH(request: NextRequest) {
   const originError = checkSameOrigin(request);
