@@ -28,7 +28,6 @@ export function OrderTracker({ initialOrder }: { initialOrder: TrackerOrder }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
 
-  useEffect(() => setOrder(initialOrder), [initialOrder]);
 
   useEffect(() => {
     if (terminal.includes(order.status)) return;
