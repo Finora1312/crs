@@ -403,3 +403,9 @@ a:focus-visible, button:focus-visible {
   .event-type { grid-column: 2; }
   .report-disclaimer { grid-template-columns: 1fr; }
 }
+
+
+.profile-email { display: grid; gap: 5px; margin-bottom: 20px; padding: 13px 15px; border: 1px solid var(--border); border-radius: 8px; background: #f7faf8; }
+.profile-email span { color: #819087; font-size: 9px; font-weight: 750; }
+.profile-email strong { color: #273c30; font-size: 12px; }
+.profile-email small { color: #94a198; font-size: 9px; }
