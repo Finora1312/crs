@@ -123,11 +123,19 @@ export async function transitionOrder(
       status: true,
       paymentReference: true,
       paidAt: true,
+      report: true,
     },
   });
   if (!order) throw new OrderNotFoundError();
 
   assertTransitionActor(order.status, input.to, input.actorRole, input.reason);
+
+  if (input.to === "REFUNDED" && !order.paidAt) {
+    throw new TransitionAuthorizationError("Only a previously paid case can be refunded.");
+  }
+  if ((input.to === "REPORT_READY" || input.to === "DELIVERED") && !order.report) {
+    throw new TransitionAuthorizationError("A case cannot be marked report-ready or delivered until its report is stored.");
+  }
 
   const updateData: Prisma.OrderUpdateManyMutationInput = {
     status: input.to,
