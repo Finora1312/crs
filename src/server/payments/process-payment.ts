@@ -56,6 +56,10 @@ export async function processSimulatedPayment(input: {
       throw new PaymentConflictError("That idempotency key has already been used for another case.");
     }
     const order = await prisma.order.findUnique({ where: { id: input.orderId } });
+    // Idempotent replay must enforce ownership just like a fresh payment attempt.
+    if (!order || order.userId !== input.userId) {
+      throw new PaymentNotFoundError("Order not found.");
+    }
     if (existing.status === "SUCCEEDED" && order) {
       return { kind: "replayed", order, status: existing.status, reference: existing.reference };
     }
