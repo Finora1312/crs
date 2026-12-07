@@ -94,8 +94,22 @@ export function generateSyntheticFindings(input: {
   const count = integer(random, minimumCount, maximumCount);
   const pool = candidates[input.walletType];
 
-  const findings = Array.from({ length: count }, (): GeneratedFinding => {
-    const spec = pool[integer(random, 0, pool.length - 1)];
+  // A multi-chain DEEP demonstration deliberately includes every configured network/asset
+  // family at least once; the remaining generated rows are still selected by the seeded RNG.
+  const selectedSpecs: CandidateSpec[] = [];
+  if (input.walletType === "MULTI" && input.tier === "DEEP") {
+    selectedSpecs.push(...pool);
+  }
+  while (selectedSpecs.length < count) {
+    selectedSpecs.push(pool[integer(random, 0, pool.length - 1)]);
+  }
+  // Apply a deterministic shuffle so guaranteed coverage does not imply a fixed display order.
+  for (let index = selectedSpecs.length - 1; index > 0; index -= 1) {
+    const swapIndex = integer(random, 0, index);
+    [selectedSpecs[index], selectedSpecs[swapIndex]] = [selectedSpecs[swapIndex], selectedSpecs[index]];
+  }
+
+  const findings = selectedSpecs.map((spec): GeneratedFinding => {
     const nativeAmount = amount(random, spec);
     const priceJitter = 0.95 + random() * 0.1;
     const nativePriceUsdCents = Math.round(spec.priceCents * priceJitter);
