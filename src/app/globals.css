@@ -157,3 +157,56 @@ a:focus-visible, button:focus-visible {
   html { scroll-behavior: auto; }
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+
+.auth-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 32px 16px;
+  background:
+    radial-gradient(ellipse at 18% 0%, rgba(8,122,85,.09), transparent 38%),
+    var(--canvas);
+}
+.auth-card {
+  width: min(100%, 440px);
+  padding: 34px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 20px 70px rgba(20,45,33,.09);
+}
+.auth-brand { margin-bottom: 36px; }
+.auth-card h1 {
+  margin: 12px 0 9px;
+  font-size: 32px;
+  line-height: 1.12;
+  letter-spacing: -.045em;
+}
+.auth-lede { margin: 0 0 24px; color: var(--muted); font-size: 13px; line-height: 1.7; }
+.auth-form { display: grid; gap: 16px; }
+.form-field { display: grid; gap: 7px; color: #30463a; font-size: 12px; font-weight: 700; }
+.form-field input {
+  width: 100%;
+  height: 45px;
+  padding: 0 12px;
+  border: 1px solid #d5e1d9;
+  border-radius: 8px;
+  background: #fbfdfb;
+  color: #17231d;
+  font: inherit;
+  font-size: 13px;
+}
+.form-field input:focus { outline: 3px solid rgba(8,122,85,.14); border-color: #238a65; }
+.form-field small { color: #73847a; font-size: 10px; font-weight: 500; }
+.auth-submit { width: 100%; margin-top: 3px; border: 0; cursor: pointer; }
+.auth-submit:disabled { cursor: wait; opacity: .65; }
+.form-error { margin: 0; padding: 10px 12px; border-radius: 8px; background: #fff0ef; color: #aa2b22; font-size: 12px; line-height: 1.5; }
+.auth-switch { margin: 22px 0 0; color: #65766d; text-align: center; font-size: 12px; }
+.auth-switch a { color: var(--accent); font-weight: 800; }
+.auth-footnote { margin: 22px 0 0; padding-top: 17px; border-top: 1px solid #edf1ee; color: #7a8a81; font-size: 10px; line-height: 1.7; text-align: center; }
+
+@media (max-width: 480px) {
+  .auth-card { padding: 25px 20px; }
+  .auth-brand { margin-bottom: 29px; }
+}

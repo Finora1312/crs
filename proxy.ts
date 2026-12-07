@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { verifySessionToken } from "@/server/auth";
+import { verifySessionToken } from "@/server/session-token";
 
 const protectedPrefixes = ["/dashboard", "/orders", "/notifications"];
 const adminPrefix = "/admin";
