@@ -75,6 +75,7 @@ async function runTick(state: RunnerState): Promise<void> {
       select: { id: true, status: true },
     });
 
+    state.lastError = null;
     for (const order of activeOrders) {
       try {
         await advanceOrder(order.id, order.status);
