@@ -22,7 +22,7 @@ export class PaymentNotFoundError extends Error {
 export type PaymentOutcome =
   | { kind: "approved"; order: unknown; reference: string }
   | { kind: "declined"; message: string; attemptNumber: number }
-  | { kind: "replayed"; order: unknown; status: string }
+  | { kind: "replayed"; order: unknown; status: string; reference: string | null }
   | { kind: "pending"; attemptNumber: number }
   | { kind: "conflict"; message: string };
 
@@ -57,7 +57,7 @@ export async function processSimulatedPayment(input: {
     }
     const order = await prisma.order.findUnique({ where: { id: input.orderId } });
     if (existing.status === "SUCCEEDED" && order) {
-      return { kind: "replayed", order, status: existing.status };
+      return { kind: "replayed", order, status: existing.status, reference: existing.reference };
     }
     if (existing.status === "PENDING") {
       return { kind: "pending", attemptNumber: existing.attemptNumber };
