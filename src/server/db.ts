@@ -14,8 +14,19 @@ function createPrismaClient(): PrismaClient {
   return new PrismaClient({ adapter });
 }
 
-export const prisma = globalForPrisma.crsPrisma ?? createPrismaClient();
-
-if (process.env.NODE_ENV !== "production") {
-  globalForPrisma.crsPrisma = prisma;
+function getPrismaClient(): PrismaClient {
+  if (!globalForPrisma.crsPrisma) {
+    globalForPrisma.crsPrisma = createPrismaClient();
+  }
+  return globalForPrisma.crsPrisma;
 }
+
+// Defer Prisma initialization until a route actually accesses the database.
+// Next.js can then collect route configuration without build-time secrets.
+export const prisma = new Proxy({} as PrismaClient, {
+  get(_target, property) {
+    const client = getPrismaClient();
+    const value = Reflect.get(client, property, client);
+    return typeof value === "function" ? value.bind(client) : value;
+  },
+});
