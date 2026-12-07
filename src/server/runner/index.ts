@@ -15,6 +15,8 @@ type RunnerState = {
   client?: PoolClient;
   ownsLock: boolean;
   stopping: boolean;
+  lastTickAt: Date | null;
+  lastError: string | null;
 };
 
 const globalRunner = globalThis as typeof globalThis & {
@@ -80,10 +82,12 @@ async function runTick(state: RunnerState): Promise<void> {
       try {
         await advanceOrder(order.id, order.status);
       } catch (error) {
+        state.lastError = error instanceof Error ? error.message : "Unknown case processing error.";
         console.error("CRS runner could not advance case", order.id, error);
       }
     }
   } catch (error) {
+    state.lastError = error instanceof Error ? error.message : "Unknown runner error.";
     console.error("CRS runner tick failed; it will retry on the next tick.", error);
     if (state.client) {
       state.client.release(true);
@@ -91,6 +95,7 @@ async function runTick(state: RunnerState): Promise<void> {
       state.ownsLock = false;
     }
   } finally {
+    state.lastTickAt = new Date();
     state.running = false;
   }
 }
@@ -128,6 +133,8 @@ export async function startRunner(): Promise<void> {
     running: false,
     ownsLock: false,
     stopping: false,
+    lastTickAt: null,
+    lastError: null,
   };
   globalRunner.__crsRunnerState = state;
 
