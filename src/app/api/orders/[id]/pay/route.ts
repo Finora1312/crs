@@ -44,7 +44,7 @@ export async function POST(request: NextRequest, context: RouteContext) {
         payment: {
           simulated: true,
           replayed: outcome.kind === "replayed",
-          reference: outcome.kind === "approved" ? outcome.reference : outcome.reference,
+          reference: outcome.reference,
         },
       });
     }
