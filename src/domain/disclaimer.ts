@@ -1,0 +1,2 @@
+export const CANONICAL_SIMULATION_DISCLAIMER =
+  "SIMULATION NOTICE: This report contains synthetic data produced by CRS. No blockchain was queried, no wallet was accessed, and no cryptocurrency was located or recovered. Addresses, balances, transactions, scores, and conclusions are fictional and must not be used for financial, legal, tax, or recovery decisions. CRS v1 is a demonstration and training simulator, not a recovery service.";

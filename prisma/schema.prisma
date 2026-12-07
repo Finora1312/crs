@@ -1,0 +1,246 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "esm"
+  importFileExtension = "ts"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  CUSTOMER
+  ADMIN
+}
+
+enum Tier {
+  BASIC
+  STANDARD
+  DEEP
+}
+
+enum WalletType {
+  BTC
+  ETH
+  SOL
+  MULTI
+}
+
+enum IncidentType {
+  LOST_SEED_PHRASE
+  LOST_PRIVATE_KEY
+  FORGOTTEN_PASSWORD
+  WRONG_ADDRESS
+  EXCHANGE_FAILURE
+  OTHER
+}
+
+enum OrderStatus {
+  SUBMITTED
+  VALIDATED
+  QUOTED
+  AWAITING_PAYMENT
+  PAID
+  QUEUED
+  SCANNING
+  ANALYZING
+  REPORT_READY
+  DELIVERED
+  CANCELLED
+  FAILED
+  REFUNDED
+}
+
+enum FindingStatus {
+  CANDIDATE
+  VERIFIED
+  UNRECOVERABLE
+}
+
+enum OrderEventType {
+  STATUS
+  PHASE
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+}
+
+enum OutboxEmailStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+enum PaymentAttemptStatus {
+  PENDING
+  SUCCEEDED
+  FAILED
+  REFUNDED
+}
+
+enum FindingChain {
+  BTC
+  ETH
+  SOL
+  TRON
+}
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  name          String?
+  passwordHash  String
+  role          Role           @default(CUSTOMER)
+  credits       Int            @default(100)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  orders        Order[]
+  notifications Notification[]
+  auditLogs     AuditLog[]     @relation("AuditActor")
+
+  @@index([role, createdAt])
+}
+
+model Order {
+  id                String        @id @default(cuid())
+  publicId          String        @unique
+  userId            String
+  user              User          @relation(fields: [userId], references: [id], onDelete: Restrict)
+  status            OrderStatus   @default(SUBMITTED)
+  tier              Tier
+  walletType        WalletType
+  incidentType      IncidentType
+  subjectName       String
+  contactEmail      String
+  lastKnownAddress  String?
+  incidentAt        DateTime?
+  notes             String?
+  consent           Boolean       @default(false)
+  quoteAmountCents  Int
+  quoteCurrency     String        @default("USD")
+  quoteExpiresAt    DateTime
+  paymentReference  String?
+  paidAt            DateTime?
+  seed              String
+  progress          Int           @default(0)
+  currentPhase      String?
+  startedAt         DateTime?
+  finishedAt        DateTime?
+  totalFoundCents   Int           @default(0)
+  findingCount      Int           @default(0)
+  errorMessage      String?
+  report            Json?
+  reportDeliveredAt DateTime?
+  createdAt         DateTime      @default(now())
+  updatedAt         DateTime      @updatedAt
+  findings          Finding[]
+  events            OrderEvent[]
+  notifications     Notification[]
+  paymentAttempts   PaymentAttempt[]
+
+  @@index([status, createdAt])
+  @@index([userId, createdAt])
+}
+
+model Finding {
+  id                  String        @id @default(cuid())
+  orderId             String
+  order               Order         @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  chain               FindingChain
+  assetSymbol         String
+  network             String
+  syntheticIdentifier String
+  nativeBalance       Decimal       @db.Decimal(30, 12)
+  nativePriceUsdCents Int
+  balanceUsdCents     Int
+  transactionCount    Int
+  lastActivityAt      DateTime?
+  recoverabilityScore Int
+  status              FindingStatus
+  notes               String
+  isSynthetic         Boolean       @default(true)
+  createdAt           DateTime      @default(now())
+
+  @@index([orderId, balanceUsdCents])
+}
+
+model OrderEvent {
+  id        String         @id @default(cuid())
+  orderId   String
+  order     Order          @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  type      OrderEventType
+  message   String
+  payload   Json?
+  createdAt DateTime       @default(now())
+
+  @@index([orderId, createdAt])
+}
+
+model Notification {
+  id        String              @id @default(cuid())
+  userId    String
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  orderId   String?
+  order     Order?              @relation(fields: [orderId], references: [id], onDelete: SetNull)
+  channel   NotificationChannel @default(IN_APP)
+  title     String
+  body      String
+  readAt    DateTime?
+  createdAt DateTime            @default(now())
+
+  @@index([userId, createdAt])
+  @@index([orderId])
+}
+
+model AuditLog {
+  id          String   @id @default(cuid())
+  actorUserId String?
+  actorUser   User?    @relation("AuditActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  actorRole   String
+  action      String
+  targetType  String
+  targetId    String
+  metadata    Json?
+  createdAt   DateTime @default(now())
+
+  @@index([targetId, createdAt])
+  @@index([actorRole, createdAt])
+}
+
+model OutboxEmail {
+  id        String            @id @default(cuid())
+  toAddress String
+  subject   String
+  body      String
+  status    OutboxEmailStatus @default(PENDING)
+  sentAt    DateTime?
+  lastError String?
+  createdAt DateTime          @default(now())
+  updatedAt DateTime          @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model PaymentAttempt {
+  id             String               @id @default(cuid())
+  orderId        String
+  order          Order                @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  attemptNumber  Int
+  idempotencyKey String               @unique
+  provider       String               @default("SIMULATED")
+  status         PaymentAttemptStatus @default(PENDING)
+  amountCents    Int
+  currency       String               @default("USD")
+  reference      String?
+  failureCode    String?
+  failureMessage String?
+  authorizedAt   DateTime?
+  createdAt      DateTime             @default(now())
+
+  @@unique([orderId, attemptNumber])
+  @@index([orderId, createdAt])
+  @@index([status, createdAt])
+}

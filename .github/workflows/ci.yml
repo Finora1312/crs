@@ -1,0 +1,61 @@
+name: CRS CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Install, lint, test and build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js 26
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+      - name: Resolve lockfile on first run; otherwise use reproducible install
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install --package-lock-only
+            npm ci
+          fi
+      - name: Generate Prisma Client
+        run: npm run prisma:generate
+        env:
+          DATABASE_URL: postgresql://crs:crs@localhost:5432/crs?schema=public
+      - name: Lint
+        run: npm run lint
+      - name: Type check
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Production build
+        run: npm run build
+        env:
+          DATABASE_URL: postgresql://crs:crs@localhost:5432/crs?schema=public
+          AUTH_SECRET: ci-only-not-a-real-secret-ci-only-not-a-real-secret
+      - name: Install Playwright Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Browser acceptance test
+        run: npm run test:e2e
+      - name: Commit first generated lockfile
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          if [ -f package-lock.json ] && ! git ls-files --error-unmatch package-lock.json >/dev/null 2>&1; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add package-lock.json
+            git commit -m "build: add reproducible npm lockfile"
+            git push
+          fi

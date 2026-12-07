@@ -1,0 +1,62 @@
+{
+  "product": "CRS",
+  "version": "1.0",
+  "direction": "hybrid",
+  "font": {
+    "family": "Inter",
+    "fallbacks": ["ui-sans-serif", "system-ui", "sans-serif"],
+    "mono": ["ui-monospace", "SFMono-Regular", "monospace"]
+  },
+  "breakpoints": {"mobileMax": 767, "tabletMin": 768, "desktopMin": 1024, "wideMin": 1440},
+  "layout": {
+    "customerContentMaxPx": 1280,
+    "customerHeaderHeightPx": 68,
+    "adminSidebarWidthPx": 248,
+    "pagePadding": {"mobilePx": 16, "tabletPx": 24, "desktopPx": 32},
+    "spacingUnitPx": 4,
+    "cardRadiusPx": 12,
+    "controlRadiusPx": 8,
+    "controlMinHeightPx": 44
+  },
+  "themes": {
+    "customer": {
+      "canvas": "#F5F8F6", "surface1": "#FFFFFF", "surface2": "#EEF3F0", "border": "#DCE6E0",
+      "textPrimary": "#17231D", "textSecondary": "#53665C", "textMuted": "#65766D",
+      "accent": "#087A55", "accentSoft": "#E6F5ED", "info": "#245FA6", "warning": "#9A5A00",
+      "danger": "#B42318", "success": "#167447", "discovery": "#6C48A8"
+    },
+    "admin": {
+      "canvas": "#0B1411", "surface1": "#111F1A", "surface2": "#172720", "border": "#294037",
+      "textPrimary": "#EAF3EE", "textSecondary": "#A9BBB1", "textMuted": "#8EA197",
+      "accent": "#34D399", "accentSoft": "#123A2B", "info": "#75B7FF", "warning": "#F4BE65",
+      "danger": "#FF8D86", "success": "#6EE7A8", "discovery": "#C5A6FF"
+    }
+  },
+  "status": {
+    "SUBMITTED": {"label": "Submitted", "tone": "neutral"},
+    "VALIDATED": {"label": "Intake validated", "tone": "neutral"},
+    "QUOTED": {"label": "Quote prepared", "tone": "neutral"},
+    "AWAITING_PAYMENT": {"label": "Payment required", "tone": "warning"},
+    "PAID": {"label": "Payment simulated", "tone": "info"},
+    "QUEUED": {"label": "Queued", "tone": "info"},
+    "SCANNING": {"label": "Simulation scanning", "tone": "info-active"},
+    "ANALYZING": {"label": "Preparing synthetic findings", "tone": "discovery"},
+    "REPORT_READY": {"label": "Report ready", "tone": "success-soft"},
+    "DELIVERED": {"label": "Delivered", "tone": "success"},
+    "CANCELLED": {"label": "Cancelled", "tone": "neutral"},
+    "FAILED": {"label": "Failed", "tone": "danger"},
+    "REFUNDED": {"label": "Simulated refund issued", "tone": "discovery"}
+  },
+  "scanPhases": [
+    {"id": "INDEX_SNAPSHOT", "label": "Chain index snapshot", "start": 0, "end": 10},
+    {"id": "ADDRESS_DERIVATION_SWEEP", "label": "Address derivation sweep", "start": 10, "end": 32},
+    {"id": "LEDGER_RECONCILIATION", "label": "Ledger reconciliation", "start": 32, "end": 52},
+    {"id": "CLUSTER_HEURISTIC_MATCHING", "label": "Cluster and heuristic matching", "start": 52, "end": 72},
+    {"id": "BALANCE_VERIFICATION", "label": "Balance verification", "start": 72, "end": 86},
+    {"id": "RECOVERABILITY_SCORING", "label": "Recoverability scoring", "start": 86, "end": 96},
+    {"id": "REPORT_ASSEMBLY", "label": "Report assembly", "start": 96, "end": 100}
+  ],
+  "pricingUsd": {"BASIC": 29, "STANDARD": 79, "DEEP": 199},
+  "multiChainMultiplier": 1.35,
+  "canonicalDisclaimer": "SIMULATION NOTICE: This report contains synthetic data produced by CRS. No blockchain was queried, no wallet was accessed, and no cryptocurrency was located or recovered. Addresses, balances, transactions, scores, and conclusions are fictional and must not be used for financial, legal, tax, or recovery decisions. CRS v1 is a demonstration and training simulator, not a recovery service."
+}
