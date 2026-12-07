@@ -6,9 +6,14 @@ const globalForPrisma = globalThis as unknown as {
 };
 
 function createPrismaClient(): PrismaClient {
-  const connectionString = process.env.DATABASE_URL;
+  // Vercel's pooled URL is intended for short-lived/serverless web requests.
+  // Keep DATABASE_URL as the fallback for local development and single-process hosts.
+  const connectionString =
+    process.env.DATABASE_URL_POOLED ?? process.env.DATABASE_URL;
   if (!connectionString) {
-    throw new Error("DATABASE_URL is required before accessing the database.");
+    throw new Error(
+      "DATABASE_URL_POOLED or DATABASE_URL is required before accessing the database.",
+    );
   }
   const adapter = new PrismaPg({ connectionString });
   return new PrismaClient({ adapter });
